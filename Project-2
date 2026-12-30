@@ -1,0 +1,92 @@
+"""Number Guessing Game & Word Counter (command-line program)."""
+import random
+import string
+from collections import Counter
+
+MAX_TRIES = 7
+
+
+def get_guess():
+    """Keep asking until the user types a whole number from 1 to 100."""
+    while True:
+        try:
+            guess = int(input("Your guess (1-100): "))
+            if 1 <= guess <= 100:
+                return guess
+        except ValueError:
+            pass
+        print("Please enter a whole number from 1 to 100.")
+
+
+def play_round():
+    """Play one game and return the score (0 if lost)."""
+    secret = random.randint(1, 100)
+    for attempt in range(1, MAX_TRIES + 1):
+        guess = get_guess()
+        if guess == secret:
+            score = (MAX_TRIES - attempt + 1) * 10  # fewer tries, more points
+            print(f"Correct! Attempts used: {attempt}. Score: {score}")
+            return score
+        hint = "Too high" if guess > secret else "Too low"
+        print(f"{hint}. Tries left: {MAX_TRIES - attempt}")
+    print(f"Out of tries. The number was {secret}. Score: 0")
+    return 0
+
+
+def guessing_game():
+    """Play rounds until the user says no, keeping a total score."""
+    total = 0
+    while True:
+        total += play_round()
+        print(f"Total score: {total}")
+        if input("Play again? (y/n): ").strip().lower() != "y":
+            break
+
+
+def count_text(text):
+    """Return line, word and character totals and the 5 most common words."""
+    words = text.split()
+    cleaned = [w.strip(string.punctuation).lower() for w in words]
+    cleaned = [w for w in cleaned if w]  # drop words that were only punctuation
+    common = Counter(cleaned).most_common(5)
+    return len(text.splitlines()), len(words), len(text), common
+
+
+def word_counter():
+    """Read a text file and show its statistics."""
+    path = input("Text file path: ").strip()
+    try:
+        with open(path, encoding="utf-8") as file:
+            text = file.read()
+    except (OSError, UnicodeDecodeError):
+        print("Could not read that file. Check the path and use a text file.")
+        return
+    if not text.strip():
+        print("The file is empty.")
+        return
+
+    lines, words, characters, common = count_text(text)
+    print(f"Lines: {lines}\nWords: {words}\nCharacters: {characters}")
+    print("Most common words:")
+    for word, count in common:
+        print(f"  {word}: {count}")
+
+
+def main():
+    """Run the main menu until the user exits."""
+    while True:
+        print("\n=== Main Menu ===\n1. Guessing Game\n2. Word Counter\n0. Exit")
+        choice = input("Choose an option: ").strip()
+        if choice == "1":
+            guessing_game()
+        elif choice == "2":
+            word_counter()
+        elif choice == "0":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid choice, try again.")
+
+
+if __name__ == "__main__":
+    main()
