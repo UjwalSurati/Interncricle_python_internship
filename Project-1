@@ -1,0 +1,109 @@
+"""Interactive Calculator & Unit Converter (command-line program)."""
+import math
+
+# Sample rates, NOT live: how many rupees one unit of each currency is worth
+RATES_IN_INR = {"INR": 1.0, "USD": 85.0, "EUR": 95.0}
+
+
+def get_number(prompt):
+    """Keep asking until the user types a valid number."""
+    while True:
+        try:
+            number = float(input(prompt))
+            if math.isfinite(number):  # rejects "nan" and "inf"
+                return number
+        except ValueError:
+            pass
+        print("Please enter a valid number.")
+
+
+def get_choice(title, options):
+    """Show a numbered menu and return a valid choice. 0 means go back/exit."""
+    print(f"\n=== {title} ===")
+    for number, label in enumerate(options, start=1):
+        print(f"{number}. {label}")
+    back = "Exit" if title == "Main Menu" else "Back"
+    print(f"0. {back}")
+    while True:
+        choice = input("Choose an option: ").strip()
+        if choice in [str(n) for n in range(len(options) + 1)]:
+            return int(choice)
+        print("Invalid choice, try again.")
+
+
+def calculator():
+    """Add, subtract, multiply or divide two numbers."""
+    symbols = ["+", "-", "*", "/"]
+    choice = get_choice("Calculator", ["Add", "Subtract", "Multiply", "Divide"])
+    if choice == 0:
+        return
+    a = get_number("First number: ")
+    b = get_number("Second number: ")
+    symbol = symbols[choice - 1]
+
+    if symbol == "+":
+        result = a + b
+    elif symbol == "-":
+        result = a - b
+    elif symbol == "*":
+        result = a * b
+    elif b == 0:
+        print("Cannot divide by zero.")
+        return
+    else:
+        result = a / b
+    print(f"Result: {a:g} {symbol} {b:g} = {result:g}")
+
+
+def unit_converter():
+    """Convert distance, weight or temperature in both directions."""
+    # Each entry: (from unit, to unit, conversion function)
+    conversions = [
+        ("km", "miles", lambda x: x * 0.621371),
+        ("miles", "km", lambda x: x / 0.621371),
+        ("kg", "pounds", lambda x: x * 2.20462),
+        ("pounds", "kg", lambda x: x / 2.20462),
+        ("°C", "°F", lambda x: x * 9 / 5 + 32),
+        ("°F", "°C", lambda x: (x - 32) * 5 / 9),
+    ]
+    labels = [f"{old} to {new}" for old, new, _ in conversions]
+    choice = get_choice("Unit Converter", labels)
+    if choice == 0:
+        return
+    old, new, convert = conversions[choice - 1]
+    value = get_number(f"Value in {old}: ")
+    print(f"Result: {value:g} {old} = {convert(value):.2f} {new}")
+
+
+def currency_converter():
+    """Convert between INR, USD and EUR using sample rates."""
+    codes = list(RATES_IN_INR)
+    source = get_choice("Convert FROM (sample rates)", codes)
+    if source == 0:
+        return
+    target = get_choice("Convert TO", codes)
+    if target == 0:
+        return
+    old, new = codes[source - 1], codes[target - 1]
+    amount = get_number(f"Amount in {old}: ")
+    if amount < 0:
+        print("Amount cannot be negative.")
+        return
+    result = amount * RATES_IN_INR[old] / RATES_IN_INR[new]
+    print(f"Result: {amount:.2f} {old} = {result:.2f} {new}")
+
+
+def main():
+    """Run the main menu until the user exits."""
+    actions = [calculator, unit_converter, currency_converter]
+    labels = ["Calculator", "Unit Converter", "Currency Converter"]
+    while True:
+        choice = get_choice("Main Menu", labels)
+        if choice == 0:
+            print("Goodbye!")
+            break
+        actions[choice - 1]()
+
+
+if __name__ == "__main__":
+    main()
